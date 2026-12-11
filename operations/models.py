@@ -84,3 +84,28 @@ class AuditLog(models.Model):
 
     def __str__(self) -> str:
         return f"{self.action} {self.resource_type}:{self.resource_id}"
+
+
+class SettlementRecord(models.Model):
+    plant = models.ForeignKey(
+        Plant,
+        on_delete=models.CASCADE,
+        related_name="settlement_records",
+    )
+    dispatch_order = models.ForeignKey(
+        DispatchOrder,
+        on_delete=models.CASCADE,
+        related_name="settlement_records",
+    )
+    interval_start = models.DateTimeField()
+    interval_end = models.DateTimeField()
+    energy_mwh = models.FloatField()
+    price_eur_mwh = models.FloatField()
+    amount_eur = models.FloatField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-interval_start", "-id"]
+
+    def __str__(self) -> str:
+        return f"Settlement#{self.pk} {self.plant.code} {self.amount_eur:.2f} EUR"
